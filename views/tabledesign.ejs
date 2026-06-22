@@ -1,0 +1,174 @@
+<div class="max-w-6xl mx-auto mt-10">
+
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100 mb-6">
+        ออกแบบตาราง :
+        <span class="text-blue-600 dark:text-blue-400">
+            <%= database || 'เลือกฐานข้อมูล' %>
+        </span>
+    </h1>
+
+    <!-- Control Panel -->
+
+    <div class="mb-6 flex flex-wrap items-center gap-3">
+
+        <!-- Select Database -->
+
+        <select id="dbname"
+            class="border border-gray-300 bg-white text-gray-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 rounded px-3 py-2 w-64">
+            <option value="">-- Select Database --</option>
+
+            <% databases.forEach(db=> { %>
+                <option value="<%= db %>" <%=database===db ? 'selected' : '' %>>
+                    <%= db %>
+                </option>
+                <% }) %>
+
+        </select>
+
+        <!-- Refresh -->
+
+        <% if (database) { %>
+            <a href="/admin/tabledesign/<%= database %>"
+                class="border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 px-3 py-2 rounded text-sm">
+                รีเฟรช
+            </a>
+            <% } %>
+
+                <!-- Bootstrap -->
+
+                <form method="POST" action="/admin/tabledesign/bootstrap">
+                    <button class="bg-purple-600 text-white px-3 py-2 rounded hover:bg-purple-700 text-sm">
+                        Bootstrap ระบบ
+                    </button>
+                </form>
+
+    </div>
+
+    <!-- Tables List -->
+
+    <% if (database && tables && tables.length> 0) { %>
+
+        <div
+            class="bg-white border border-gray-200 dark:bg-gray-900 dark:border-gray-700 shadow rounded overflow-hidden">
+
+            <table class="w-full text-left">
+
+                <thead class="bg-gray-100 text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                    <tr>
+                        <th class="px-4 py-3">ชื่อตาราง</th>
+                        <th class="px-4 py-3 w-[450px]">ดำเนินการ</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <% tables.forEach(table=> { %>
+
+                        <tr
+                            class="border-t border-gray-200 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800">
+
+                            <td class="px-4 py-3 font-mono text-gray-700 dark:text-gray-200">
+                                <%= table %>
+                            </td>
+
+                            <td class="px-4 py-3">
+
+                                <div class="flex gap-2 flex-wrap">
+
+                                    <!-- Structure -->
+
+                                    <a href="/admin/tabledesign/<%= database %>/<%= table %>/structure"
+                                        class="border border-gray-300 text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-700 px-3 py-1 rounded text-sm">
+                                        โครงสร้าง
+                                    </a>
+
+                                    <!-- Records -->
+
+                                    <a href="/admin/tabledesign/<%= database %>/<%= table %>/records"
+                                        class="border border-blue-500 text-blue-600 dark:text-blue-400 px-3 py-1 rounded hover:bg-blue-500 hover:text-white text-sm">
+                                        ข้อมูล
+                                    </a>
+
+                                    <!-- Drop Table -->
+
+                                    <button
+                                        class="drop-btn border border-red-500 text-red-600 dark:text-red-400 px-3 py-1 rounded hover:bg-red-500 hover:text-white text-sm"
+                                        data-table="<%= table %>">
+                                        ลบตาราง
+                                    </button>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        <% }) %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <% } else if (database) { %>
+
+            <div
+                class="text-gray-500 dark:text-gray-400 text-sm bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 p-6 rounded shadow">
+                ไม่พบตารางในฐานข้อมูลนี้
+            </div>
+
+            <% } else { %>
+
+                <div
+                    class="text-gray-500 dark:text-gray-400 text-sm bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 p-6 rounded shadow">
+                    กรุณาเลือกฐานข้อมูลก่อน
+                </div>
+
+                <% } %>
+
+</div>
+
+<!-- Confirm Modal -->
+
+<div id="confirmModal" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50">
+
+    <div class="bg-white border border-gray-200 dark:bg-gray-900 dark:border-gray-700 p-6 rounded shadow-xl w-96">
+
+        <h2 class="text-lg font-semibold mb-4 text-gray-900 dark:text-white">
+            ยืนยันการลบตาราง
+        </h2>
+
+        <p class="text-gray-600 dark:text-gray-300 mb-6">
+            คุณแน่ใจหรือไม่ที่จะลบตารางนี้?
+        </p>
+
+        <div class="flex justify-end gap-3">
+
+            <button id="cancelBtn"
+                class="px-4 py-2 border border-gray-300 text-gray-700 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 rounded">
+                ยกเลิก
+            </button>
+
+            <form method="POST" action="/admin/tabledesign/<%= database %>/drop">
+
+                <input type="hidden" name="table" id="tableName">
+
+                <button class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700">
+                    ยืนยัน
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+<!-- ============================= -->
+
+<!-- Script -->
+
+<!-- ============================= -->
+
+<script src="/admin/js/tabledesign.js"></script>

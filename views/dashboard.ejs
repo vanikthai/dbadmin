@@ -1,0 +1,95 @@
+<div class="bg-white dark:bg-gray-900 shadow-xl rounded-2xl p-8 border border-gray-100 dark:border-gray-700">
+
+  <!-- ===== HEADER ===== -->
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-800 dark:text-gray-100 tracking-tight">
+      Database Admin Dashboard
+    </h1>
+    <p class="text-gray-500 dark:text-gray-400 mt-2">
+      ยินดีต้อนรับสู่ระบบ
+      <span class="font-semibold text-primary">JS5_DBADMIN</span>
+    </p>
+  </div>
+
+  <!-- ===== GRID ===== -->
+  <div class="grid md:grid-cols-3 gap-6">
+
+    <!-- ================= SYSTEM STATUS ================= -->
+    <div
+      class="bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/40 dark:to-blue-800/40 p-6 rounded-xl shadow-md hover:shadow-lg transition duration-300">
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold text-blue-700 dark:text-blue-300 text-lg">
+          System Status
+        </h2>
+        <span class="px-3 py-1 text-xs font-bold bg-blue-600 text-white rounded-full">
+          RUNNING
+        </span>
+      </div>
+      <p class="text-sm mt-4 text-gray-600 dark:text-gray-300">
+        Server ทำงานปกติ
+      </p>
+    </div>
+
+    <!-- ================= DATABASE STATUS ================= -->
+    <div class="<%= dbConnected
+          ? 'bg-gradient-to-br from-green-50 to-green-100 dark:from-green-900/40 dark:to-green-800/40'
+          : 'bg-gradient-to-br from-red-50 to-red-100 dark:from-red-900/40 dark:to-red-800/40' %>
+          p-6 rounded-xl shadow-md hover:shadow-lg transition duration-300">
+
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold text-lg
+          <%= dbConnected
+            ? 'text-green-700 dark:text-green-300'
+            : 'text-red-700 dark:text-red-300' %>">
+          Database
+        </h2>
+
+        <span class="px-3 py-1 text-xs font-bold rounded-full
+          <%= dbConnected
+            ? 'bg-green-600 text-white'
+            : 'bg-red-600 text-white' %>">
+          <%= dbConnected ? 'ONLINE' : 'OFFLINE' %>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-3 mt-4">
+        <span class="relative flex h-4 w-4">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full
+            <%= dbConnected ? 'bg-green-400' : 'bg-red-400' %> opacity-75">
+          </span>
+          <span class="relative inline-flex rounded-full h-4 w-4
+            <%= dbConnected ? 'bg-green-600' : 'bg-red-600' %>">
+          </span>
+        </span>
+
+        <span class="text-sm font-medium
+          <%= dbConnected
+            ? 'text-green-700 dark:text-green-300'
+            : 'text-red-700 dark:text-red-300' %>">
+          <%= dbConnected ? 'เชื่อมต่อฐานข้อมูลสำเร็จ' : 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้' %>
+        </span>
+      </div>
+
+    </div>
+
+    <!-- ================= ENVIRONMENT ================= -->
+    <div
+      class="bg-gradient-to-br from-yellow-50 to-yellow-100 dark:from-yellow-900/40 dark:to-yellow-800/40 p-6 rounded-xl shadow-md hover:shadow-lg transition duration-300">
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold text-yellow-700 dark:text-yellow-300 text-lg">
+          Environment
+        </h2>
+
+        <span class="px-3 py-1 text-xs font-bold bg-yellow-600 text-white rounded-full uppercase">
+          <%= process.env.NODE_ENV || "development" %>
+        </span>
+      </div>
+
+      <p class="text-sm mt-4 text-gray-600 dark:text-gray-300">
+        Current runtime environment configuration
+      </p>
+    </div>
+
+  </div>
+
+</div>

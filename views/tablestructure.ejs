@@ -1,0 +1,81 @@
+<div class="max-w-6xl mx-auto mt-10">
+
+    <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-6">
+        โครงสร้างตาราง :
+        <span class="text-blue-600 dark:text-blue-400">
+            <%= table %>
+        </span>
+    </h1>
+
+    <div class="bg-white dark:bg-gray-800 shadow rounded overflow-hidden border border-gray-200 dark:border-gray-700">
+
+        <table class="w-full text-left">
+
+            <thead class="bg-gray-100 dark:bg-gray-900 text-sm text-gray-600 dark:text-gray-300">
+                <tr>
+                    <th class="px-4 py-3">Field</th>
+                    <th class="px-4 py-3">Type</th>
+                    <th class="px-4 py-3">Null</th>
+                    <th class="px-4 py-3">Key</th>
+                    <th class="px-4 py-3">Default</th>
+                    <th class="px-4 py-3">Extra</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <% if (structure && structure.length> 0) { %>
+
+                    <% structure.forEach(col=> { %>
+
+                        <tr
+                            class="border-t border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-800 dark:text-gray-100">
+
+                            <td class="px-4 py-2 font-mono">
+                                <%= col.Field %>
+                            </td>
+                            <td class="px-4 py-2">
+                                <%= col.Type %>
+                            </td>
+                            <td class="px-4 py-2">
+                                <%= col.Null %>
+                            </td>
+                            <td class="px-4 py-2">
+                                <%= col.Key %>
+                            </td>
+                            <td class="px-4 py-2">
+                                <%= col.Default %>
+                            </td>
+                            <td class="px-4 py-2">
+                                <%= col.Extra %>
+                            </td>
+
+                        </tr>
+
+                        <% }) %>
+
+                            <% } else { %>
+
+                                <tr>
+                                    <td colspan="6" class="px-4 py-6 text-center text-gray-500 dark:text-gray-400">
+                                        ไม่พบข้อมูลโครงสร้างตาราง
+                                    </td>
+                                </tr>
+
+                                <% } %>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="mt-6">
+
+        <a href="/admin/tabledesign/<%= database %>" class="text-blue-600 dark:text-blue-400 hover:underline">
+            ← กลับไปหน้าตาราง
+        </a>
+
+    </div>
+
+</div>

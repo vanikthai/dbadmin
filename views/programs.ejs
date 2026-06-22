@@ -1,0 +1,153 @@
+<div
+  class="bg-white dark:bg-gray-800 shadow-xl rounded-2xl p-8 border border-gray-100 dark:border-gray-700 transition-colors duration-300">
+
+  <!-- ================= HEADER ================= -->
+  <div class="flex items-center justify-between mb-8">
+    <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100">
+      Program Registry
+    </h1>
+  </div>
+
+  <!-- ================= CREATE PROGRAM ================= -->
+
+  <div class="mb-10 border-b border-gray-200 dark:border-gray-700 pb-8">
+
+    <h2 class="text-lg font-semibold mb-4 text-gray-700 dark:text-gray-200">
+      Create New Program
+    </h2>
+
+    <form id="createProgramForm" class="grid grid-cols-2 gap-4">
+
+      <input type="text" name="program_code" id="program_code_input" placeholder="Program Code" required readonly class="
+          border border-gray-300 dark:border-gray-600
+          p-2 rounded-lg
+          bg-gray-100 dark:bg-gray-700
+          text-gray-900 dark:text-gray-100
+        " />
+
+      <input type="text" name="db_host" placeholder="DB Host" required class="
+          border border-gray-300 dark:border-gray-600
+          p-2 rounded-lg
+          bg-white dark:bg-gray-700
+          text-gray-900 dark:text-gray-100
+          placeholder-gray-400
+        " />
+
+      <input type="number" name="db_port" value="3306" class="
+          border border-gray-300 dark:border-gray-600
+          p-2 rounded-lg
+          bg-white dark:bg-gray-700
+          text-gray-900 dark:text-gray-100
+        " />
+
+      <input type="text" name="db_name" placeholder="Database Name" required class="
+          border border-gray-300 dark:border-gray-600
+          p-2 rounded-lg
+          bg-white dark:bg-gray-700
+          text-gray-900 dark:text-gray-100
+          placeholder-gray-400
+        " />
+
+      <input type="text" name="db_user" placeholder="DB Username" required class="
+          border border-gray-300 dark:border-gray-600
+          p-2 rounded-lg
+          bg-white dark:bg-gray-700
+          text-gray-900 dark:text-gray-100
+          placeholder-gray-400
+        " />
+
+      <input type="password" name="db_password" placeholder="DB Password" required class="
+          border border-gray-300 dark:border-gray-600
+          p-2 rounded-lg
+          bg-white dark:bg-gray-700
+          text-gray-900 dark:text-gray-100
+          placeholder-gray-400
+        " />
+
+      <input type="hidden" name="api_token" id="api_token_input">
+      <input type="hidden" name="secret_key" id="secret_key_input">
+
+      <div class="col-span-2 flex justify-between mt-4">
+
+        <button type="button" id="generateBtn" class="
+            bg-blue-600 hover:bg-blue-700
+            text-white px-6 py-2 rounded-lg
+            transition-colors
+          ">
+          🔑 Generate
+        </button>
+
+        <button type="submit" class="
+            bg-green-600 hover:bg-green-700
+            text-white px-6 py-2 rounded-lg
+            transition-colors
+          ">
+          Create Program
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+  <!-- ================= PROGRAM TABLE ================= -->
+
+  <div class="overflow-x-auto">
+
+    <table class="
+        min-w-full
+        border border-gray-200 dark:border-gray-700
+        rounded-lg
+        text-sm
+      ">
+
+      <thead class="bg-gray-100 dark:bg-gray-700">
+
+        <tr>
+
+          <th class="px-4 py-2 text-left text-gray-700 dark:text-gray-200">
+            Program
+          </th>
+
+          <th class="px-4 py-2 text-left text-gray-700 dark:text-gray-200">
+            Database
+          </th>
+
+          <th class="px-4 py-2 text-left text-gray-700 dark:text-gray-200">
+            Host
+          </th>
+
+          <th class="px-4 py-2 text-left text-gray-700 dark:text-gray-200">
+            API Token
+          </th>
+
+          <th class="px-4 py-2 text-left text-gray-700 dark:text-gray-200">
+            Secret
+          </th>
+
+          <th class="px-4 py-2 text-center text-gray-700 dark:text-gray-200">
+            Active
+          </th>
+
+          <th class="px-4 py-2 text-center text-gray-700 dark:text-gray-200">
+            Actions
+          </th>
+
+        </tr>
+
+      </thead>
+
+      <tbody id="programTable" class="
+          divide-y divide-gray-200 dark:divide-gray-700
+          text-gray-800 dark:text-gray-100
+        ">
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>
+
+<script src="/admin/js/programRegistry.js"></script>

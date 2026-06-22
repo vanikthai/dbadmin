@@ -1,0 +1,175 @@
+<div
+  class="bg-white dark:bg-gray-800 shadow-xl rounded-2xl p-8 border border-gray-100 dark:border-gray-700 transition-colors duration-300">
+
+  <!-- ================= HEADER ================= -->
+  <div class="flex items-center justify-between mb-8">
+    <h1 class="text-2xl font-bold text-gray-800 dark:text-gray-100">
+      Database Manager
+    </h1>
+  </div>
+
+  <!-- ================= CREATE FORM ================= -->
+  <div class="mb-8">
+    <form method="POST" action="/admin/admin/create-db" class="flex gap-3 items-center">
+
+      <input type="text" name="name" placeholder="Enter database name" required class="
+          w-72 px-4 py-2 rounded-lg
+          border border-gray-300 dark:border-gray-600
+          bg-white dark:bg-gray-700
+          text-gray-900 dark:text-gray-100
+          placeholder-gray-400 dark:placeholder-gray-400
+          focus:ring-2 focus:ring-blue-500
+          focus:outline-none
+        " />
+
+      <button type="submit" class="
+          bg-green-600 hover:bg-green-700
+          text-white px-5 py-2 rounded-lg
+          font-semibold transition duration-200
+        ">
+        Create
+      </button>
+
+    </form>
+  </div>
+
+  <!-- ================= DATABASE TABLE ================= -->
+  <div class="overflow-x-auto">
+    <table class="min-w-full border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
+
+      <thead class="bg-gray-100 dark:bg-gray-700">
+        <tr>
+          <th class="text-left px-6 py-3 text-sm font-semibold text-gray-600 dark:text-gray-200">
+            Database Name
+          </th>
+
+          <th class="text-right px-6 py-3 text-sm font-semibold text-gray-600 dark:text-gray-200">
+            Action
+          </th>
+        </tr>
+      </thead>
+
+      <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+
+        <% if (databases && databases.length> 0) { %>
+
+          <% databases.forEach(db=> { %>
+
+            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+
+              <td class="px-6 py-4 font-medium text-gray-800 dark:text-gray-100">
+                <%= db %>
+              </td>
+
+              <td class="px-6 py-4 text-right">
+                <button type="button" data-db="<%= db %>" class="
+                    delete-btn
+                    bg-red-600 hover:bg-red-700
+                    text-white px-4 py-2 rounded-lg
+                    text-sm font-semibold transition
+                  ">
+                  Delete
+                </button>
+              </td>
+
+            </tr>
+
+            <% }) %>
+
+              <% } else { %>
+
+                <tr>
+                  <td colspan="2" class="text-center py-6 text-gray-500 dark:text-gray-400">
+                    No databases found
+                  </td>
+                </tr>
+
+                <% } %>
+
+      </tbody>
+
+    </table>
+  </div>
+
+</div>
+
+<!-- ================= CONFIRM MODAL ================= -->
+<div id="confirmModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+
+  <div class="
+      bg-white dark:bg-gray-800
+      rounded-xl shadow-xl
+      border border-gray-200 dark:border-gray-700
+      p-6 w-96
+    ">
+
+    <h2 class="text-lg font-bold text-gray-800 dark:text-gray-100 mb-4">
+      Confirm Delete
+    </h2>
+
+    <p class="text-gray-600 dark:text-gray-300 mb-6">
+      Are you sure you want to delete
+      <span id="dbName" class="font-semibold text-red-600 dark:text-red-400"></span> ?
+    </p>
+
+    <form method="POST" action="/admin/admin/drop-db">
+
+      <input type="hidden" name="name" id="dbInput" />
+
+      <div class="flex justify-end gap-3">
+
+        <button type="button" id="cancelBtn" class="
+            px-4 py-2 rounded-lg
+            bg-gray-200 hover:bg-gray-300
+            dark:bg-gray-700 dark:hover:bg-gray-600
+            text-gray-800 dark:text-gray-100
+            transition
+          ">
+          Cancel
+        </button>
+
+        <button type="submit" class="
+            px-4 py-2 rounded-lg
+            bg-red-600 hover:bg-red-700
+            text-white transition
+          ">
+          Delete
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>
+
+<!-- ================= MODAL SCRIPT ================= -->
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+
+    const modal = document.getElementById("confirmModal");
+    const dbNameSpan = document.getElementById("dbName");
+    const dbInput = document.getElementById("dbInput");
+    const cancelBtn = document.getElementById("cancelBtn");
+
+    // Open modal
+    document.querySelectorAll(".delete-btn").forEach(button => {
+      button.addEventListener("click", () => {
+        const dbName = button.dataset.db;
+        dbNameSpan.innerText = dbName;
+        dbInput.value = dbName;
+
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      });
+    });
+
+    // Close modal
+    cancelBtn.addEventListener("click", () => {
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    });
+
+  });
+</script>
