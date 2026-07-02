@@ -4,4 +4,5 @@ export const DATABASES = Object.freeze({
   APP4: "schedule",
   APP5: "demo_admin_db",
   APP6: "meeting",
+  APP7: "chatdb",
 });

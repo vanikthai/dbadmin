@@ -39,6 +39,8 @@ import APP6_officer from "./APP6/officer.js";
 import APP6_meeting from "./APP6/meeting.js";
 import APP6_unit from "./APP6/unit.js";
 
+import APP7_index from "./APP7/index.js";
+
 import dbClientConnex from "./db_client_connex.js";
 
 const router = express.Router();
@@ -116,6 +118,12 @@ router.use("/api/app6", APP6_chairman);
 router.use("/api/app6", APP6_officer);
 router.use("/api/app6", APP6_meeting);
 router.use("/api/app6", APP6_unit);
+
+//=============================================================
+//   Program API (APP7)
+//============================================================ */
+router.use("/api/app7", APP7_index);
+
 /* ============================================================
    DB Client API
 ============================================================ */

@@ -267,6 +267,7 @@ export async function showRecords(dbName, tableName, page = 1) {
     throw error;
   }
 }
+
 /**
  * ============================================================
  * Delete each Records
@@ -364,6 +365,7 @@ export async function deleteRecords(dbName, tableName) {
     throw error;
   }
 }
+
 //   ============================================================
 //  * Show Table Structure
 //  * ============================================================

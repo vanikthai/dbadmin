@@ -325,6 +325,7 @@ router.get("/:dbname/:table/records", async (req, res) => {
     res.status(500).send(error.message);
   }
 });
+
 /**
  * ============================================================
  * Delete One Record
@@ -360,7 +361,46 @@ router.post("/:dbname/:table/delete-record/:id", async (req, res) => {
 
     const page = Number(req.query.page) || 1;
 
-    res.redirect(`/admin/tabledesign/${dbName}/${tableName}/records?page=${page}`);
+    res.redirect(`/tabledesign/${dbName}/${tableName}/records?page=${page}`);
+  } catch (error) {
+    console.error(error);
+    res.status(500).send(error.message);
+  }
+});
+
+/**
+ * ============================================================
+ * Delete All Records
+ * ============================================================
+ */
+router.post("/:dbname/:table/delete-records", async (req, res) => {
+  const dbName = req.params.dbname;
+  const tableName = req.params.table;
+
+  if (!validateDbName(dbName)) {
+    return res.status(400).send("Invalid database name");
+  }
+
+  if (!validateDbName(tableName)) {
+    return res.status(400).send("Invalid table name");
+  }
+
+  try {
+    const result = await deleteRecords(dbName, tableName);
+
+    notify({
+      type: "warning",
+      code: "TABLE_RECORDS_DELETED",
+      message: `All records deleted from ${tableName}`,
+      data: {
+        database: dbName,
+        table: tableName,
+        affectedRows: result.affectedRows,
+      },
+      target: "admin",
+    });
+
+    res.redirect(`/tabledesign/${dbName}/${tableName}/records?page=1`);
   } catch (error) {
     console.error(error);
     res.status(500).send(error.message);

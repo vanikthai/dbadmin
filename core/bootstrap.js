@@ -10,6 +10,7 @@ import { initTables as initAPP3Tables } from "../database/schema/APP3/inittables
 import { initTables as initAPP4Tables } from "../database/schema/APP4/inittables.js";
 import { initTables as initAPP5Tables } from "../database/schema/APP5/inittables.js";
 import { initTables as initAPP6Tables } from "../database/schema/APP6/inittables.js";
+import { initTables as initAPP7Tables } from "../database/schema/APP7/inittables.js";
 
 export async function bootstrap() {
   /**
@@ -55,6 +56,11 @@ export async function bootstrap() {
       name: "APP6",
       fn: initAPP6Tables,
       db: DATABASES.APP6,
+    },
+    {
+      name: "APP7",
+      fn: initAPP7Tables,
+      db: DATABASES.APP7,
     },
   ];
 
