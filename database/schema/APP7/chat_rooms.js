@@ -52,6 +52,10 @@ export async function initChatRoomsSchema(databaseName) {
 
         created_by INT NOT NULL,
 
+        program_code VARCHAR(100)
+          NOT NULL
+          DEFAULT 'APP7',
+
         description JSON NULL,
 
         created_at BIGINT NOT NULL
@@ -142,6 +146,15 @@ export async function initChatRoomsSchema(databaseName) {
         `
       CREATE INDEX idx_chat_rooms_creator
       ON chat_rooms(created_by);
+    `,
+      )
+      .catch(() => {});
+
+    await connection
+      .query(
+        `
+      CREATE INDEX idx_chat_rooms_program
+      ON chat_rooms(program_code);
     `,
       )
       .catch(() => {});

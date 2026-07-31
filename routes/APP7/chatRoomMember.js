@@ -13,7 +13,6 @@ import { DATABASES } from "../../config/constants.js";
 const DEFAULT_DB = DATABASES.APP7;
 
 const router = Router();
-
 /**
  * 📋 LIST MEMBERS
  * GET /chat-room-member/room/:room_id
@@ -22,7 +21,11 @@ router.get("/chat-room-member/room/:room_id", programDatabaseMiddleware, async (
   const room_id = Number(req.params.room_id);
 
   try {
-    const data = await chatRoomMember.listByRoom(DEFAULT_DB, room_id);
+    const data = await chatRoomMember.listByRoom(
+      DEFAULT_DB,
+      room_id,
+      req.program, // ✅ Program Code
+    );
 
     return sendSuccess(res, {
       code: "CHAT_ROOM_MEMBER_LIST",
@@ -39,6 +42,33 @@ router.get("/chat-room-member/room/:room_id", programDatabaseMiddleware, async (
 });
 
 /**
+ * 👥 LIST ROOM MEMBERS
+ * GET /chat-room-member/member-list/:room_id
+ */
+router.get("/chat-room-member/member-list/:room_id", programDatabaseMiddleware, async (req, res) => {
+  const room_id = Number(req.params.room_id);
+
+  try {
+    const data = await chatRoomMember.listRoomMembers(
+      DEFAULT_DB,
+      room_id,
+      req.program, // ✅ Program Code
+    );
+
+    return sendSuccess(res, {
+      code: "CHAT_ROOM_MEMBER_LIST",
+      message: "Room members retrieved",
+      data,
+    });
+  } catch (err) {
+    return sendError(res, {
+      status: 500,
+      code: "CHAT_ROOM_MEMBER_LIST_FAILED",
+      message: err.message,
+    });
+  }
+});
+/**
  * 📋 USER ROOMS
  * GET /chat-room-member/user/:user_id
  */
@@ -46,7 +76,7 @@ router.get("/chat-room-member/user/:user_id", programDatabaseMiddleware, async (
   const user_id = Number(req.params.user_id);
 
   try {
-    const data = await chatRoomMember.listByUser(DEFAULT_DB, user_id);
+    const data = await chatRoomMember.listByUser(DEFAULT_DB, user_id, req.program);
 
     return sendSuccess(res, {
       code: "CHAT_USER_ROOMS",
@@ -71,7 +101,7 @@ router.get("/chat-room-member/check/:room_id/:user_id", programDatabaseMiddlewar
   const user_id = Number(req.params.user_id);
 
   try {
-    const data = await chatRoomMember.isMember(DEFAULT_DB, room_id, user_id);
+    const data = await chatRoomMember.isMember(DEFAULT_DB, room_id, user_id, req.program);
 
     return sendSuccess(res, {
       code: "CHAT_MEMBER_CHECK",
@@ -105,7 +135,9 @@ router.post("/chat-room-member", programDatabaseMiddleware, async (req, res) => 
   }
 
   try {
-    const existing = (await chatRoomMember.listByRoom(DEFAULT_DB, room_id)).find((m) => m.user_id === Number(user_id));
+    const existing = (await chatRoomMember.listByRoom(DEFAULT_DB, room_id, req.program)).find(
+      (m) => m.user_id === Number(user_id),
+    );
 
     if (existing) {
       return sendError(res, {
@@ -115,13 +147,17 @@ router.post("/chat-room-member", programDatabaseMiddleware, async (req, res) => 
       });
     }
 
-    const id = await chatRoomMember.joinRoom(DEFAULT_DB, {
-      room_id,
-      user_id,
-      member_role,
-      membership_status,
-      member_data,
-    });
+    const id = await chatRoomMember.joinRoom(
+      DEFAULT_DB,
+      {
+        room_id,
+        user_id,
+        member_role,
+        membership_status,
+        member_data,
+      },
+      req.program,
+    );
 
     return sendSuccess(res, {
       code: "CHAT_MEMBER_JOINED",
@@ -129,7 +165,6 @@ router.post("/chat-room-member", programDatabaseMiddleware, async (req, res) => 
       data: {
         member_id: id,
       },
-
       events: [
         createNotifyEvent({
           type: "success",
@@ -211,6 +246,45 @@ router.delete("/chat-room-member/leave/:room_id/:user_id", programDatabaseMiddle
     return sendError(res, {
       status: 500,
       code: "CHAT_MEMBER_LEAVE_FAILED",
+      message: err.message,
+    });
+  }
+});
+
+/* =====================================
+ * CLEAR MEMBER SIGNAL
+ * PUT /chat-room-member/clearMemberSignal/:room_id/:user_id
+ * ===================================== */
+router.put("/chat-room-member/clearMemberSignal/:room_id/:user_id", programDatabaseMiddleware, async (req, res) => {
+  const room_id = Number(req.params.room_id);
+  const user_id = Number(req.params.user_id);
+  const last_message_id = Number(req.body.last_message_id || 0) || null;
+  console.log("clearMemberSignal", { room_id, user_id, last_message_id });
+  try {
+    const ok = await chatRoomMember.clearMemberSignal(DEFAULT_DB, room_id, user_id, last_message_id);
+
+    return sendSuccess(res, {
+      code: "CHAT_MEMBER_SIGNAL_CLEARED",
+      message: "Member signal cleared",
+      data: {
+        success: ok,
+        room_id,
+        user_id,
+        last_message_id,
+      },
+
+      events: [
+        createNotifyEvent({
+          type: "success",
+          code: "CHAT_MEMBER_SIGNAL_CLEARED",
+          message: `clearMemberSignal room=${room_id} user=${user_id}`,
+        }),
+      ],
+    });
+  } catch (err) {
+    return sendError(res, {
+      status: 500,
+      code: "CHAT_MEMBER_SIGNAL_CLEAR_FAILED",
       message: err.message,
     });
   }

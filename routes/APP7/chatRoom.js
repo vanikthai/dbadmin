@@ -13,14 +13,13 @@ import { DATABASES } from "../../config/constants.js";
 const DEFAULT_DB = DATABASES.APP7;
 
 const router = Router();
-
 /**
  * 📋 LIST
  * GET /chat-room
  */
 router.get("/chat-room", programDatabaseMiddleware, async (req, res) => {
   try {
-    const data = await chatRoom.list(DEFAULT_DB);
+    const data = await chatRoom.list(DEFAULT_DB, req.program);
 
     return sendSuccess(res, {
       code: "CHAT_ROOM_LIST",
@@ -74,7 +73,7 @@ router.get("/chat-room/detail/:id", programDatabaseMiddleware, async (req, res) 
  */
 router.get("/chat-room/search/:name", programDatabaseMiddleware, async (req, res) => {
   try {
-    const data = await chatRoom.findByName(DEFAULT_DB, req.params.name);
+    const data = await chatRoom.findByName(DEFAULT_DB, req.params.name, req.program);
 
     return sendSuccess(res, {
       code: "CHAT_ROOM_SEARCH_RESULT",
@@ -106,12 +105,16 @@ router.post("/chat-room", programDatabaseMiddleware, async (req, res) => {
   }
 
   try {
-    const id = await chatRoom.addNew(DEFAULT_DB, {
-      room_name,
-      room_type,
-      created_by,
-      description,
-    });
+    const id = await chatRoom.addNew(
+      DEFAULT_DB,
+      {
+        room_name,
+        room_type,
+        created_by,
+        description,
+      },
+      req.program,
+    );
 
     return sendSuccess(res, {
       code: "CHAT_ROOM_CREATED",

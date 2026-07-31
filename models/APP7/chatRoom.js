@@ -39,18 +39,28 @@ class ChatRoom {
       return {};
     }
   }
-
   // 📋 LIST
 
-  async list(databaseOrDb = DEFAULT_DB) {
+  async list(databaseOrDb = DEFAULT_DB, program = null) {
     const conn = await this.resolveConnection(databaseOrDb);
 
     try {
-      const [rows] = await conn.query(`
+      const programCode = program?.program_code;
+
+      if (!programCode) {
+        throw new Error("Program code is required");
+      }
+
+      const [rows] = await conn.query(
+        `
         SELECT *
         FROM chat_rooms
+        WHERE program_code = ?
         ORDER BY id DESC
-      `);
+        LIMIT 20
+        `,
+        [programCode],
+      );
 
       return rows.map((r) => ({
         ...r,
@@ -114,18 +124,25 @@ class ChatRoom {
 
   // 🔍 FIND BY NAME
 
-  async findByName(databaseOrDb = DEFAULT_DB, room_name) {
+  async findByName(databaseOrDb = DEFAULT_DB, room_name, program = null) {
     const conn = await this.resolveConnection(databaseOrDb);
 
     try {
+      const programCode = program?.program_code;
+
+      if (!programCode) {
+        throw new Error("Program code is required");
+      }
+
       const [rows] = await conn.query(
         `
         SELECT *
         FROM chat_rooms
         WHERE room_name LIKE ?
+          AND program_code = ?
         ORDER BY id DESC
       `,
-        [`%${room_name}%`],
+        [`%${room_name}%`, programCode],
       );
 
       return rows.map((r) => ({
@@ -139,10 +156,16 @@ class ChatRoom {
 
   // ➕ ADD NEW
 
-  async addNew(databaseOrDb = DEFAULT_DB, data) {
+  async addNew(databaseOrDb = DEFAULT_DB, data, program = null) {
     const conn = await this.resolveConnection(databaseOrDb);
 
     try {
+      const programCode = program?.program_code;
+
+      if (!programCode) {
+        throw new Error("Program code is required");
+      }
+
       const [result] = await conn.query(
         `
         INSERT INTO chat_rooms
@@ -150,11 +173,18 @@ class ChatRoom {
           room_name,
           room_type,
           created_by,
+          program_code,
           description
         )
-        VALUES (?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?)
       `,
-        [data.room_name, data.room_type || "group", data.created_by, JSON.stringify(data.description || {})],
+        [
+          data.room_name,
+          data.room_type || "group",
+          data.created_by,
+          programCode,
+          JSON.stringify(data.description || {}),
+        ],
       );
 
       return result.insertId;

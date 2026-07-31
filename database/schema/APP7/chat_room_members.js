@@ -40,37 +40,40 @@ export async function initChatRoomMembersSchema(databaseName) {
      * Create Table
      * ==========================================================
      */
-
     await connection.query(`
-      CREATE TABLE IF NOT EXISTS chat_room_members (
+  CREATE TABLE IF NOT EXISTS chat_room_members (
 
-        id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
 
-        room_id BIGINT NOT NULL,
+    room_id BIGINT NOT NULL,
 
-        user_id INT NOT NULL,
+    user_id INT NOT NULL,
 
-        member_role VARCHAR(20)
-          NOT NULL
-          DEFAULT 'member',
+    program_code VARCHAR(100)
+      NOT NULL
+      DEFAULT 'APP7',
 
-        membership_status VARCHAR(20)
-          NOT NULL
-          DEFAULT 'pending',
+    member_role VARCHAR(20)
+      NOT NULL
+      DEFAULT 'member',
 
-        member_data JSON NULL,
+    membership_status VARCHAR(20)
+      NOT NULL
+      DEFAULT 'pending',
 
-        joined_at BIGINT NOT NULL
-          DEFAULT (UNIX_TIMESTAMP()),
+    member_data JSON NULL,
 
-        approved_at BIGINT NULL,
+    joined_at BIGINT NOT NULL
+      DEFAULT (UNIX_TIMESTAMP()),
 
-        updated_at BIGINT NULL,
+    approved_at BIGINT NULL,
 
-        UNIQUE KEY uq_room_user (room_id, user_id)
+    updated_at BIGINT NULL,
 
-      ) ENGINE=InnoDB;
-    `);
+    UNIQUE KEY uq_room_user (room_id, user_id)
+
+  ) ENGINE=InnoDB;
+`);
 
     /**
      * ==========================================================
@@ -227,6 +230,15 @@ export async function initChatRoomMembersSchema(databaseName) {
       CREATE INDEX idx_chat_room_members_user
       ON chat_room_members(user_id);
     `,
+      )
+      .catch(() => {});
+
+    await connection
+      .query(
+        `
+    CREATE INDEX idx_chat_room_members_program
+    ON chat_room_members(program_code);
+  `,
       )
       .catch(() => {});
 

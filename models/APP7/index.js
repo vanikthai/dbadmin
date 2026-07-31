@@ -14,13 +14,17 @@ import chatRoomMember from "./chatRoomMember.js";
 import message from "./message.js";
 import messageRead from "./messageRead.js";
 import messageAttachment from "./messageAttachment.js";
+import ocr from "./../OCR/ocr.js";
+import Category from "./../OCR/category.js";
 
 export { chatRoom, chatRoomMember, message, messageRead, messageAttachment };
 
 export default {
-  chatRoom,
-  chatRoomMember,
-  message,
-  messageRead,
-  messageAttachment,
+    chatRoom,
+    chatRoomMember,
+    message,
+    messageRead,
+    messageAttachment,
+    ocr,
+    Category,
 };

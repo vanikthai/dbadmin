@@ -1,0 +1,13 @@
+APP_NAME=app7 
+# ───────────────────────────────
+# 🔑 Program Identity
+# ───────────────────────────────
+PROGRAM_CODE=PROG_62365dc6ecad4005
+API_TOKEN=9fca73fe80b55eabf529708547d2f074d6f5a8333f6e20d34a827972d83ca0f4
+SECRET_KEY=06685f2103c50725dd295e185932ddf9a32965b2dc313b3867fd44a2919baf76
+PROGRAM_DB_NAME=mobie
+PROGRAM_DB_HOST=mobie
+
+# ───────────────────────────────
+# 🧑‍💻 Development Environment
+# ───────────────────────────────

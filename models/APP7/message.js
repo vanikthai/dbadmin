@@ -191,6 +191,60 @@ class Message {
         ],
       );
 
+      /* =====================================
+       * UPDATE MEMBER SIGNAL
+       * สมาชิกทุกคนในห้อง (ยกเว้นผู้ส่ง)
+       * ===================================== */
+
+      const now = Math.floor(Date.now() / 1000);
+
+      const [members] = await conn.query(
+        `
+      SELECT
+        id,
+        member_data
+      FROM
+        chat_room_members
+      WHERE
+        room_id = ?
+        AND user_id <> ?
+        AND membership_status = 'approved'
+    `,
+        [data.room_id, data.sender_id],
+      );
+
+      for (const member of members) {
+        let memberData = {};
+
+        if (member.member_data) {
+          try {
+            memberData = typeof member.member_data === "string" ? JSON.parse(member.member_data) : member.member_data;
+          } catch {
+            memberData = {};
+          }
+        }
+
+        memberData.chat ??= {};
+
+        memberData.chat.has_new = true;
+        memberData.chat.last_message_id = result.insertId;
+        memberData.chat.last_message_time = now;
+        memberData.chat.unread_count = Number(memberData.chat.unread_count || 0) + 1;
+
+        await conn.query(
+          `
+        UPDATE
+          chat_room_members
+        SET
+          member_data = ?,
+          updated_at = ?
+        WHERE
+          id = ?
+      `,
+          [JSON.stringify(memberData), now, member.id],
+        );
+      }
+
       return result.insertId;
     } finally {
       if (conn.release) conn.release();
