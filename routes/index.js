@@ -44,26 +44,27 @@ import APP7_index from "./APP7/index.js";
 import dbClientConnex from "./db_client_connex.js";
 
 const router = express.Router();
+
 /* ============================================================
    AUTH GUARD
 ============================================================ */
 function requireAuth(req, res, next) {
-  if (req.isAuthenticated && req.isAuthenticated()) {
-    return next();
-  }
+    if (req.isAuthenticated && req.isAuthenticated()) {
+        return next();
+    }
 
-  return res.redirect("/login");
+    return res.redirect("/login");
 }
 
 /* ============================================================
    Dashboard
 ============================================================ */
 router.get("/", requireAuth, (req, res) => {
-  res.render("dashboard", {
-    title: "Dashboard",
-    dbConnected: isDatabaseConnected(),
-    user: req.user,
-  });
+    res.render("dashboard", {
+        title: "Dashboard",
+        dbConnected: isDatabaseConnected(),
+        user: req.user,
+    });
 });
 
 /* ============================================================
@@ -151,22 +152,22 @@ router.use("/", protectedRoutes);
    Logout
 ============================================================ */
 router.get("/logout", (req, res, next) => {
-  if (!req.user) {
-    return res.redirect("/login");
-  }
-
-  req.logout((err) => {
-    if (err) return next(err);
-
-    if (req.session) {
-      req.session.destroy(() => {
-        res.clearCookie("js5admin.sid");
+    if (!req.user) {
         return res.redirect("/login");
-      });
-    } else {
-      return res.redirect("/login");
     }
-  });
+
+    req.logout((err) => {
+        if (err) return next(err);
+
+        if (req.session) {
+            req.session.destroy(() => {
+                res.clearCookie("js5admin.sid");
+                return res.redirect("/login");
+            });
+        } else {
+            return res.redirect("/login");
+        }
+    });
 });
 
 export default router;

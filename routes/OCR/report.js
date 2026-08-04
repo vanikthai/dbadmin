@@ -91,4 +91,36 @@ router.get("/report/monthly", programDatabaseMiddleware, async (req, res) => {
     }
 });
 
+/**
+ * ------------------------------------------------
+ * GET /report/yearly
+ *
+ * Query
+ * room_id
+ * year
+ * ------------------------------------------------
+ */
+router.get("/report/yearly", programDatabaseMiddleware, async (req, res) => {
+    try {
+        const databaseName = DEFAULT_DB;
+
+        const result = await report.getYearly(databaseName, req.program, {
+            room_id: Number(req.query.room_id),
+            year: Number(req.query.year),
+        });
+
+        return sendSuccess(res, {
+            code: "REPORT_YEARLY",
+            message: "Yearly report retrieved successfully",
+            data: result,
+        });
+    } catch (err) {
+        return sendError(res, {
+            status: 500,
+            code: "REPORT_YEARLY_FAILED",
+            message: err.message,
+        });
+    }
+});
+
 export default router;

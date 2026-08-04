@@ -16,6 +16,7 @@ import messageRead from "./messageRead.js";
 import messageAttachment from "./messageAttachment.js";
 import ocr from "./../OCR/ocr.js";
 import Category from "./../OCR/category.js";
+import carLicense from "./../OCR/carLicense.js";
 
 export { chatRoom, chatRoomMember, message, messageRead, messageAttachment };
 
@@ -27,4 +28,5 @@ export default {
     messageAttachment,
     ocr,
     Category,
+    carLicense,
 };

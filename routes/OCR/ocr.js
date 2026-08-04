@@ -102,10 +102,9 @@ router.post("/ocr", programDatabaseMiddleware, async (req, res) => {
         });
     }
 });
-
 /**
  * ------------------------------------------------
- * GET /ocr?page=1&limit=20
+ * GET /ocr?page=1&limit=20&room_id=1
  * OCR List (Pagination)
  * ------------------------------------------------
  */
@@ -113,10 +112,12 @@ router.get("/ocr", programDatabaseMiddleware, async (req, res) => {
     try {
         const databaseName = DEFAULT_DB;
 
-        const page = Number(req.query.page) || 1;
-        const limit = Number(req.query.limit) || 20;
+        const room_id = Number(req.query.room_id);
 
-        const result = await ocr.getOCRList(databaseName, req.program, page, limit);
+        const page = Number(req.query.page) || 1;
+        const limit = Number(req.query.limit) || 10;
+
+        const result = await ocr.getOCRList(databaseName, req.program, room_id, page, limit);
 
         return sendSuccess(res, {
             code: "OCR_LIST",

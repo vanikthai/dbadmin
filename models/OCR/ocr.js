@@ -195,7 +195,7 @@ class OCR {
     // 📋 OCR List (Pagination)
     // ───────────────────────────────
 
-    async getOCRList(databaseOrDb = DEFAULT_DB, program = null, page = 1, limit = 20) {
+    async getOCRList(databaseOrDb = DEFAULT_DB, program = null, room_id, page = 1, limit = 10) {
         const conn = await this.resolveConnection(databaseOrDb);
 
         try {
@@ -205,8 +205,14 @@ class OCR {
                 throw new Error("Program code is required");
             }
 
+            room_id = Number(room_id);
+
+            if (!room_id) {
+                throw new Error("Room ID is required");
+            }
+
             page = Number(page) || 1;
-            limit = Number(limit) || 20;
+            limit = Number(limit) || 10;
 
             const offset = (page - 1) * limit;
 
@@ -215,10 +221,11 @@ class OCR {
             SELECT *
             FROM ocr
             WHERE program_code = ?
+              AND room_id = ?
             ORDER BY id DESC
             LIMIT ? OFFSET ?
             `,
-                [programCode, limit, offset],
+                [programCode, room_id, limit, offset],
             );
 
             const [[total]] = await conn.query(
@@ -226,8 +233,9 @@ class OCR {
             SELECT COUNT(*) AS total
             FROM ocr
             WHERE program_code = ?
+              AND room_id = ?
             `,
-                [programCode],
+                [programCode, room_id],
             );
 
             return {

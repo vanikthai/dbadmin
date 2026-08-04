@@ -17,6 +17,7 @@ import { initMessageReadsSchema } from "./message_reads.js";
 import { initMessagesSchema } from "./messages.js";
 import { initOCRSchema } from "./../OCR/ocr.js";
 import { initCategorySchema } from "./../OCR/category.js";
+import { initCarLicenseSchema } from "./../OCR/carLicense.js";
 /**
  * Initialize all APP7 tables
  * @param {string} databaseName
@@ -41,6 +42,8 @@ export async function initTables(databaseName) {
         await initOCRSchema(databaseName);
 
         await initCategorySchema(databaseName);
+
+        await initCarLicenseSchema(databaseName);
 
         notify({
             type: "success",

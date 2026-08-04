@@ -167,35 +167,31 @@ class Report {
             }
 
             const sql = `
-            SELECT
-                o.id,
-                o.expense_date,
-                o.expense_time,
-                o.bank,
-                o.amount,
-                o.money_type_id,
-                c.category,
-                u.fullname
+                    SELECT
+                        o.id,
+                        o.expense_date,
+                        o.expense_time,
+                        o.bank,
+                        o.amount,
+                        o.money_type_id,
+                        c.category
 
-            FROM ocr o
+                    FROM ocr o
 
-            LEFT JOIN category c
-                ON c.id = o.category_id
+                    LEFT JOIN category c
+                        ON c.id = o.category_id
 
-            LEFT JOIN users u
-                ON u.id = o.user_id
+                    WHERE
+                        o.program_code = ?
+                        AND o.room_id = ?
+                        AND YEAR(o.expense_date) = ?
+                        AND MONTH(o.expense_date) = ?
 
-            WHERE
-                o.program_code = ?
-                AND o.room_id = ?
-                AND YEAR(o.expense_date) = ?
-                AND MONTH(o.expense_date) = ?
-
-            ORDER BY
-                o.expense_date ASC,
-                o.expense_time ASC,
-                o.id ASC
-        `;
+                    ORDER BY
+                        o.expense_date ASC,
+                        o.expense_time ASC,
+                        o.id ASC
+                `;
 
             const [rows] = await conn.query(sql, [programCode, options.room_id, options.year, options.month]);
 
@@ -208,6 +204,84 @@ class Report {
 
                 total_records: rows.length,
 
+                rows,
+            };
+        } finally {
+            conn.release();
+        }
+    }
+
+    // ───────────────────────────────
+    // 📈 Yearly Report
+    // สรุปยอดรายเดือนทั้งปี
+    // ───────────────────────────────
+
+    async getYearly(databaseOrDb = DEFAULT_DB, program = null, options = {}) {
+        const conn = await this.resolveConnection(databaseOrDb);
+
+        try {
+            const programCode = program?.program_code;
+
+            if (!programCode) {
+                throw new Error("Program code is required");
+            }
+
+            if (!options.room_id) {
+                throw new Error("Room id is required");
+            }
+
+            if (!options.year) {
+                throw new Error("Year is required");
+            }
+
+            const sql = `
+            SELECT
+
+                MONTH(expense_date) AS month,
+
+                COUNT(*) AS total_records,
+
+                COALESCE(
+                    SUM(
+                        CASE
+                            WHEN money_type_id = 1
+                            THEN amount
+                            ELSE 0
+                        END
+                    ),
+                    0
+                ) AS income,
+
+                COALESCE(
+                    SUM(
+                        CASE
+                            WHEN money_type_id = 2
+                            THEN amount
+                            ELSE 0
+                        END
+                    ),
+                    0
+                ) AS expense
+
+            FROM ocr
+
+            WHERE
+                program_code = ?
+                AND room_id = ?
+                AND YEAR(expense_date) = ?
+
+            GROUP BY
+                MONTH(expense_date)
+
+            ORDER BY
+                MONTH(expense_date)
+        `;
+
+            const [rows] = await conn.query(sql, [programCode, options.room_id, options.year]);
+
+            return {
+                room_id: Number(options.room_id),
+                year: Number(options.year),
                 rows,
             };
         } finally {
